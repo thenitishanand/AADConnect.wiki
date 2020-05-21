@@ -9,27 +9,27 @@ NOTE: For simplicity on this temporary LAB build please try to keep all the pass
 
 STEP1: Create a VM to mirror onprem DC server
 Create RG for your Domain Controller:
-az group create --name RG-ADLAB --location uksouth
+`az group create --name RG-ADLAB --location uksouth`
 
 Create a Network Security Group and a NSG rule to allow port 3389:
-az network nsg create --name NSG-ADLAB --resource-group RG-ADLAB --location uksouth
+`az network nsg create --name NSG-ADLAB --resource-group RG-ADLAB --location uksouth`
 
-az network nsg rule create --name AllowRDP --nsg-name NSG-ADLAB --priority 100 --resource-group RG-ADLAB --access Allow --source-address-prefixes "*" --source-port-ranges "*" --direction Inbound --destination-port-ranges 3389
+`az network nsg rule create --name AllowRDP --nsg-name NSG-ADLAB --priority 100 --resource-group RG-ADLAB --access Allow --source-address-prefixes "*" --source-port-ranges "*" --direction Inbound --destination-port-ranges 3389`
 
 Create a VNET and a SUBNET:
-az network vnet create --name VNet-ADLAB --resource-group RG-ADLAB --address-prefixes 10.10.0.0/16 --location uksouth
+`az network vnet create --name VNet-ADLAB --resource-group RG-ADLAB --address-prefixes 10.10.0.0/16 --location uksouth`
 
-az network vnet subnet create --address-prefix 10.10.10.0/24 --name Subnet-ADLAB --resource-group RG-ADLAB --vnet-name VNet-ADLAB --network-security-group NSG-ADLAB
+`az network vnet subnet create --address-prefix 10.10.10.0/24 --name Subnet-ADLAB --resource-group RG-ADLAB --vnet-name VNet-ADLAB --network-security-group NSG-ADLAB`
 
 Create the VM to mirror onprem DC Server:
-az vm create --resource-group RG-ADLAB --name ONPREMDC --size Standard_DS1_v2 --image Win2019Datacenter --admin-username ADLABadmin --admin-password <ChoosePassword> --nsg NSG-ADLAB --private-ip-address 10.10.10.11
+`az vm create --resource-group RG-ADLAB --name ONPREMDC --size Standard_DS1_v2 --image Win2019Datacenter --admin-username ADLABadmin --admin-password <ChoosePassword> --nsg NSG-ADLAB --private-ip-address 10.10.10.11`
 
 STEP2: Installation and Configuration of AD
 RDP to the ONPREMDC created under STEP1 above. 
 Now launch a powershell cmd and run following cmdletsL
-Install AD DS module: Install-windowsfeature AD-Domain-Services -IncludeAllSubFeature -IncludeManagementTools
-Import Deployment Modules: Import-Module ADDSDeployment
-Promote ONPREMDC server to a domain controller: Install-ADDSForest -CreateDnsDelegation:$false -DatabasePath "C:\Windows\NTDS” -DomainMode “Win2012R2” -DomainName “onpremADdomain.TLD" -DomainNetbiosName “<onpremADdomain>" -ForestMode “Win2012R2” -InstallDns:$true -LogPath “C:\Windows\NTDS” -SysvolPath "C:\Windows\SYSVOL” -Force:$true
+Install AD DS module: `Install-windowsfeature AD-Domain-Services -IncludeAllSubFeature -IncludeManagementTools`
+Import Deployment Modules: `Import-Module ADDSDeployment`
+Promote ONPREMDC server to a domain controller: `Install-ADDSForest -CreateDnsDelegation:$false -DatabasePath "C:\Windows\NTDS” -DomainMode “Win2012R2” -DomainName “onpremADdomain.TLD" -DomainNetbiosName “<onpremADdomain>" -ForestMode “Win2012R2” -InstallDns:$true -LogPath “C:\Windows\NTDS” -SysvolPath "C:\Windows\SYSVOL” -Force:$true`
 
 Enter and reconfirm your previously selected Password from STEP1 <ChoosePassword>. This will be use for Directory Services Restore Mode (DSRM). IGNORE the warnings. ONPREMDC VM will restart automatically at this point.
 
@@ -47,7 +47,7 @@ Choose a password for both > Set password to never expire and untick User must c
 
 STEP5: Create a VM to host AAD Connect:
 From shell.azure.com > Create a new VM:
-az vm create --resource-group RG-ADLAB --name ADConnect --size Standard_DS1_v2 --image Win2019Datacenter --admin-username ADConnectAdmin --admin-password <ChoosePassword> --nsg NSG-ADLAB --private-ip-address 10.10.10.15
+`az vm create --resource-group RG-ADLAB --name ADConnect --size Standard_DS1_v2 --image Win2019Datacenter --admin-username ADConnectAdmin --admin-password <ChoosePassword> --nsg NSG-ADLAB --private-ip-address 10.10.10.15`
 
 STEP6: Install Azure AD
 From within Azure Portal > Create a resource > Identity > AAD > Create directory
